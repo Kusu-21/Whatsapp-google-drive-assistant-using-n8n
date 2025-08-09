@@ -1,0 +1,788 @@
+{
+  "name": "WhatsApp Google Drive Assistant Final",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "${WEBHOOK_PATH}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1820,
+        1100
+      ],
+      "id": "fa95231c-a222-4d38-abbd-942119bd90ef",
+      "name": "Webhook",
+      "webhookId": "${WEBHOOK_PATH}"
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = $json.body.Body.trim();\nconst firstSpaceIndex = message.indexOf(' ');\n\nlet command = '';\nlet args = '';\n\nif (firstSpaceIndex === -1) {\n  command = message.toUpperCase();\n} else {\n  command = message.substring(0, firstSpaceIndex).toUpperCase();\n  args = message.substring(firstSpaceIndex + 1);\n}\nlet path1 = args;\nlet path2 = '';\nif (command === 'MOVE') {\n  const parts = args.split(' ');\n  path1 = parts[0] || '';\n  path2 = parts[1] || '';\n}\nelse if (command === 'CONFIRM') {\n  const parts = args.split(' '); \n  path1 = parts[0] || ''; \n  path2 = parts[1] || ''; \n}\nreturn [{\n  command: command,\n  path1: path1,\n  path2: path2,\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1600,
+        1100
+      ],
+      "id": "605a4400-b7a5-4588-9538-e5d82414ec7d",
+      "name": "Code",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "LIST",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4a089d26-992b-42a0-abaf-d1e4625c02c9"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cdac3603-e6e5-4a5a-9f7a-f588fac000d0",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "=DELETE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "df1e5f61-d430-437b-8285-0b31b35af87e",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "MOVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "248258d2-36d3-4314-826f-1d41c1c18c6b",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "SUMMARY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1fd9639-723b-491f-ac4e-1d63b2310af9",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "CONFIRM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1440,
+        1040
+      ],
+      "id": "694ac4ae-045f-4d9b-a0e2-c00407698738",
+      "name": "Switch",
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.path1 }}",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        700
+      ],
+      "id": "e08de4bf-c90d-45c4-ac27-2b35f01d26cd",
+      "name": "Search files and folders",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet replyMessage = \"No files found in this folder.\";\n\nif (items.length > 0) {\n  replyMessage = \"Found the following files:\\n\";\n  items.forEach(item => {\n    replyMessage += `- ${item.json.name}\\n`;\n  });\n}\n\nreturn [{\n  json: {\n    replyMessage\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        700
+      ],
+      "id": "7bbf9261-d7cb-42e0-bbb2-f70c1cfa5001",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Code').item.json.path2 }}'",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -500,
+        1100
+      ],
+      "id": "019d9776-a033-4193-b24d-2915cad2ac44",
+      "name": "Find Destination Folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('source folder').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{$json.id}}",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -300,
+        1100
+      ],
+      "id": "83ae11e5-52d7-442b-8727-efd1e7d4e9cf",
+      "name": "Move file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{$json.id}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -500,
+        1260
+      ],
+      "id": "7da5519d-d293-4164-9f3f-0881d90dca6f",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "prompt": "Summarize the following document in under 150 words:\n{{ $json[\"text\"] }}\n",
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        1260
+      ],
+      "id": "0f699a26-f714-4169-b44a-d50f5373dc23",
+      "name": "OpenAI Summary",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "${OPENAI_CRED_ID}",
+          "name": "${OPENAI_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet combinedSummary = \"Here are the summaries of the documents:\\n\\n\";\n\nfor (const item of items) {\n  const summary = item.json.content.parts[0].text; \n  combinedSummary += summary + \"\\n\\n---\\n\\n\";\n}\n\nreturn [{\n  json: {\n    finalReply: combinedSummary\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        60,
+        1260
+      ],
+      "id": "a23af853-2ea7-4fec-ab4e-91093309fef2",
+      "name": "Combine Summaries"
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.path2 }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        1500
+      ],
+      "id": "032f1bb8-4b4b-4b98-ae2b-b2dad3d58859",
+      "name": "Delete a file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        1260
+      ],
+      "id": "0cd31cdf-a712-4f7f-b898-d0ac5f125cf5",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $json.path1 }}'",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        900
+      ],
+      "id": "6785ea9c-f24d-4c0b-8bde-859c57aef83c",
+      "name": "searching file to delete",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "${TWILIO_FROM}",
+        "to": "=+919502630830",
+        "toWhatsapp": true,
+        "message": "={{$json.replyMessage}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        700
+      ],
+      "id": "3da4da59-9b1d-4ea9-9fe3-2c060cfa3072",
+      "name": "twilio whatsapp list",
+      "credentials": {
+        "twilioApi": {
+          "id": "${TWILIO_CRED_ID}",
+          "name": "${TWILIO_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "${TWILIO_FROM}",
+        "to": "${TWILIO_TO}",
+        "toWhatsapp": true,
+        "message": "=Are you sure you want to delete \"{{$json.name}}\"?  To confirm, please reply with the following command: CONFIRM DELETE {{$json.id}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -440,
+        900
+      ],
+      "id": "4559c280-408e-484e-8299-ea06cb373281",
+      "name": "twilio whatsapp confirm",
+      "credentials": {
+        "twilioApi": {
+          "id": "${TWILIO_CRED_ID}",
+          "name": "${TWILIO_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name= '{{ $json.path1 }}'",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        1100
+      ],
+      "id": "3869c14f-9542-49bd-b4e9-26d9c539a45b",
+      "name": "source folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "${TWILIO_FROM}",
+        "to": "${TWILIO_TO}",
+        "toWhatsapp": true,
+        "message": "= {{ $('Code').item.json.path1 }} moved successfully to {{ $('Code').item.json.path2 }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        1100
+      ],
+      "id": "4ddda89f-cb69-414f-b5ea-150c48c67b83",
+      "name": "twilio whatsapp move",
+      "credentials": {
+        "twilioApi": {
+          "id": "${TWILIO_CRED_ID}",
+          "name": "${TWILIO_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $json.path1 }}'",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        1260
+      ],
+      "id": "483f00c8-b89f-4fa3-811c-a606f56fb998",
+      "name": "searching File to Summarize",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "${TWILIO_FROM}",
+        "to": "${TWILIO_TO}",
+        "toWhatsapp": true,
+        "message": "={{$json.finalReply}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        240,
+        1260
+      ],
+      "id": "30bf66e2-96d9-43dc-b4e8-82b88e90cd21",
+      "name": "twilio summary",
+      "credentials": {
+        "twilioApi": {
+          "id": "${TWILIO_CRED_ID}",
+          "name": "${TWILIO_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "${TWILIO_FROM}",
+        "to": "${TWILIO_TO}",
+        "toWhatsapp": true,
+        "message": "={{ $json.id }} Deleted upon your request ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        1500
+      ],
+      "id": "6f75406e-e448-4fd4-a217-132d77cf9c80",
+      "name": "twilio whatsapp delete",
+      "credentials": {
+        "twilioApi": {
+          "id": "${TWILIO_CRED_ID}",
+          "name": "${TWILIO_CRED_NAME}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "='{{ $json.id }}' in parents and trashed=false ",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -460,
+        700
+      ],
+      "id": "8d9a322d-0349-4ea2-94d2-7e713e7a2323",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "${GOOGLE_DRIVE_CRED_ID}",
+          "name": "${GOOGLE_DRIVE_CRED_NAME}"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "searching file to delete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "source folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "searching File to Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Destination Folder": {
+      "main": [
+        [
+          {
+            "node": "Move file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Summaries": {
+      "main": [
+        [
+          {
+            "node": "twilio summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file": {
+      "main": [
+        [
+          {
+            "node": "twilio whatsapp move",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "twilio whatsapp list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file": {
+      "main": [
+        [
+          {
+            "node": "twilio whatsapp delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Summary": {
+      "main": [
+        [
+          {
+            "node": "Combine Summaries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "searching file to delete": {
+      "main": [
+        [
+          {
+            "node": "twilio whatsapp confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "source folder": {
+      "main": [
+        [
+          {
+            "node": "Find Destination Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "searching File to Summarize": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "302e552d-8966-4568-a3a6-24f1328b71d3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f045adfcc0a70912ae15bc066f644a425c3eb9878e8623f23b0e98cd4211fb5"
+  },
+  "id": "CX8zu53E0PkSYAob",
+  "tags": []
+}
