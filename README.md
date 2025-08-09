@@ -20,6 +20,8 @@ connect your phone to the sandbox.
 3. In the same Sandbox Settings page, you’ll see:
 4. ○ "When a message comes in" — this is where you’ll paste
 your n8n webhook URL later.
+
+
 ##2.Create Google Drive API Credentials
 Refer u tube video :
 https://youtu.be/ZTbUaN7LU2w?si=9f0rtMSlNmb5ds-n
@@ -60,3 +62,20 @@ Drive API.
 6. Click Create — copy:
 ○ Client ID
 ○ Client Secret
+
+
+
+3.SUMMARY Command
+1. Google Drive Search — searching file to summarize
+2. ○ Finds the target PDF file.
+2. Google Drive Download — Download file
+○ Downloads the file from Google Drive.
+3. Extract PDF Content — Extract from File
+○ Extracts text from the PDF.
+4. OpenAI Summary — OpenAI Summary
+○ Summarizes the content in 3 bullet points.
+5. Combine Summaries — Combine Summaries
+○ Combines multiple summaries if multiple files were
+processed.
+6. Twilio WhatsApp Send — twilio whatsapp summary
+○ Sends the summary back to the user
